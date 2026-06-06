@@ -4,34 +4,28 @@ This diagram shows the architecture of the SpaceX launch ETL pipeline implemente
 
 ```mermaid
 flowchart TB
-    subgraph Extraction
-        A[fetch_api_data.py] -->|HTTP GET JSON| B[data/raw/spacex_launches.json]
-    end
+    A[fetch_api_data.py] -->|HTTP GET JSON| B[data/raw/spacex_launches.json]
+    B --> C[src/data_pipeline.py]
+    C -->|load_raw_data| D[Raw DataFrame]
+    C -->|clean_launch_dataframe| E[Cleaned Launch DataFrame]
+    C -->|compute_analytics| F[Analytics Summary]
+    C -->|compute_quality_report| G[Data Quality Report]
+    E --> H[data/processed/launches_cleaned.csv]
+    F --> I[data/processed/launch_summary.json]
+    G --> J[data/processed/data_quality_summary.json]
+    K[app.py] --> H
+    K --> I
+    K --> J
 
-    subgraph Transformation
-        B --> C[src/data_pipeline.py]
-        C -->|load_raw_data| D[Raw DataFrame]
-        C -->|clean_launch_dataframe| E[Cleaned Launch DataFrame]
-        C -->|compute_analytics| F[Analytics Summary]
-        C -->|compute_quality_report| G[Data Quality Report]
-    end
+    classDef extract fill:#f9f,stroke:#333,stroke-width:1px
+    classDef transform fill:#fffae6,stroke:#333,stroke-width:1px
+    classDef load fill:#e6ffed,stroke:#333,stroke-width:1px
+    classDef presentation fill:#e6f0ff,stroke:#333,stroke-width:1px
 
-    subgraph Load
-        E --> H[data/processed/launches_cleaned.csv]
-        F --> I[data/processed/launch_summary.json]
-        G --> J[data/processed/data_quality_summary.json]
-    end
-
-    subgraph Presentation
-        K[app.py] --> H
-        K --> I
-        K --> J
-    end
-
-    style Extraction fill:#f9f,stroke:#333,stroke-width:1px
-    style Transformation fill:#fffae6,stroke:#333,stroke-width:1px
-    style Load fill:#e6ffed,stroke:#333,stroke-width:1px
-    style Presentation fill:#e6f0ff,stroke:#333,stroke-width:1px
+    class A,B extract
+    class C,D,E,F,G transform
+    class H,I,J load
+    class K presentation
 ```
 
 ## Pipeline components
